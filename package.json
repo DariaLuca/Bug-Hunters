@@ -1,0 +1,22 @@
+{
+  "name": "bug-hunters-companion",
+  "version": "1.0.0",
+  "description": "Digital companion app for NextLab.Tech Bug Hunters hybrid board game",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server -p 8080 -c-1",
+    "dev": "npx http-server -p 8080 -c-1"
+  },
+  "keywords": [
+    "education",
+    "coding",
+    "boardgame",
+    "scratch",
+    "qr-code"
+  ],
+  "author": "Antigravity & NextLab.Tech",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

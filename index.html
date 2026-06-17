@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ro">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bug Hunters — Companion Digital</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Load jsQR library from jsDelivr CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+</head>
+
+<body>
+
+  <div id="app-container">
+
+    <!-- CANVAS FOR CONFETTI -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- SCREEN 1: AGE SELECTION -->
+    <div id="screen-age-select" class="screen screen-active">
+      <div class="brand-header">
+        <div class="brand-logo-container">🐛🤖</div>
+        <h1>Bug Hunters</h1>
+        <p style="color: var(--text-secondary); font-size: 1.1rem; margin-top: 0.5rem;">Alege grupa de vârstă pentru a
+          începe jocul</p>
+      </div>
+
+      <div class="age-buttons-container">
+        <button id="btn-age-under8" class="age-card-btn btn-under8">
+          <div class="btn-icon">👶</div>
+          <h2>Sub 8 ani</h2>
+          <p>Carduri simplificate: 2-3 blocuri de cod, mișcări de bază, fără bucle repetitive sau condiționale complexe.
+          </p>
+        </button>
+
+        <button id="btn-age-8to12" class="age-card-btn btn-over8">
+          <div class="btn-icon">🧑‍💻</div>
+          <h2>8–12 ani</h2>
+          <p>Carduri standard clasa a V-a: 3-5 blocuri de cod, utilizare de bucle recursive (repetă) și decizii
+            (dacă/altfel).</p>
+        </button>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: GAME BOARD -->
+    <div id="screen-game-board" class="screen">
+
+      <!-- Top bar scoreboard -->
+      <div class="scoreboard-header">
+        <button id="btn-go-home" class="sim-btn"
+          style="padding: 6px 12px; font-size: 0.85rem; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 10px; color: var(--text-primary); cursor: pointer; display: flex; align-items: center; gap: 0.4rem; height: 36px;">
+          <span>🏠</span> Acasă
+        </button>
+
+        <div class="team-score-panel team-1">
+          <div class="team-indicator-dot"></div>
+          <span class="team-name">Echipa Albastră</span>
+          <div id="team1-score" class="score-badge">0</div>
+        </div>
+
+        <div class="hint-status-container">
+          <div class="hint-team-display">
+            Echipa 1: <span id="team1-hints">💡 💡</span>
+          </div>
+          <div style="color: rgba(255,255,255,0.2);">|</div>
+          <div class="active-age-badge" id="current-age-badge">Vârstă: 8-12</div>
+          <div style="color: rgba(255,255,255,0.2);">|</div>
+          <div class="hint-team-display">
+            Echipa 2: <span id="team2-hints">💡 💡</span>
+          </div>
+        </div>
+
+        <div class="team-score-panel team-2">
+          <div id="team2-score" class="score-badge">0</div>
+          <span class="team-name">Echipa Roșie</span>
+          <div class="team-indicator-dot"></div>
+        </div>
+
+        <button id="btn-trigger-camera" class="sim-btn active-scanner-trigger"
+          style="padding: 6px 12px; font-size: 0.85rem; background: linear-gradient(135deg, rgba(239, 159, 39, 0.2) 0%, rgba(239, 159, 39, 0.05) 100%); border: 1px solid var(--hint-color); border-radius: 10px; color: var(--text-primary); cursor: pointer; display: flex; align-items: center; gap: 0.4rem; height: 36px;">
+          <span>📷</span> Scanează QR
+        </button>
+      </div>
+
+      <!-- Main Play Area -->
+      <div class="board-main-container">
+
+        <!-- Robodrome 8x8 Grid -->
+        <div class="robodrome-wrapper">
+          <div class="robodrome-zone-label">COMPONENTE SUS (DISCARD)</div>
+          <div id="grid-container" class="robodrome-grid">
+            <!-- Grid cells generated dynamically by JavaScript -->
+          </div>
+          <div class="robodrome-zone-label">COMPONENTE JOS (DISCARD)</div>
+        </div>
+
+        <!-- Side panel for QR triggering / Simulation -->
+        <div class="board-side-panel">
+          <div class="panel-card">
+            <h3>ℹ️ Cum se joacă?</h3>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 0px;">
+              1. Mutati robotul pe un patrat.<br>
+              2. Alegeti un card.<br>
+              3. Intoarceti cardul.<br>
+              4. Remediati bag-ul contra-cronometru.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Status Bar -->
+      <div id="game-status-bar" class="status-bar-footer team-1-turn">
+        🟢 Rândul Echipei Albastre — Mută robotul și scanează un cub!
+      </div>
+
+      <!-- BOTTOM SHEET OVERLAY FOR CARD FLOW (SCREENS 3-6) -->
+      <div id="card-sheet-overlay" class="bottom-sheet-overlay">
+        <div class="bottom-sheet">
+
+          <div class="sheet-header">
+            <span class="sheet-title" id="sheet-card-id">Card: BH-001</span>
+            <div id="sheet-timer" class="sheet-timer">03:00</div>
+          </div>
+
+          <div class="sheet-body">
+            <!-- Context Box -->
+            <div id="sheet-context" class="context-box">
+              Robotul trebuie să deseneze un pătrat mergând înainte și întorcându-se la dreapta de 4 ori.
+            </div>
+
+            <!-- Code Blocks Container (Scratch pill renderer) -->
+            <div id="sheet-code-container" class="code-blocks-container">
+              <!-- Scratch blocks generated here -->
+            </div>
+
+            <!-- STEP 4: QUESTION SECTION -->
+            <div id="overlay-question" class="question-overlay">
+              <div class="question-text">Este acest cod corect sau conține un bug?</div>
+              <div class="question-buttons-container">
+                <button id="btn-ans-correct" class="btn-choice-large btn-correct">
+                  <span style="font-size: 2rem;">✅</span>
+                  <span>Codul e CORECT</span>
+                </button>
+                <button id="btn-ans-bug" class="btn-choice-large btn-bug">
+                  <span style="font-size: 2rem;">🐛</span>
+                  <span>Conține un BUG</span>
+                </button>
+              </div>
+              <!-- Hint text display -->
+              <div id="hint-clue-display" class="hint-clue-box">
+                Indiciu: Verifică numărul de repetiții al buclei.
+              </div>
+            </div>
+
+            <!-- STEP 5: BUG FIX EDITOR SECTION -->
+            <div id="overlay-bug-fix" class="bug-fix-overlay">
+              <div class="choices-grid-title">Alege blocul corect din cele 4 variante de mai jos:</div>
+              <div id="editor-choices" class="editor-choices-list">
+                <!-- 4 choice items will go here -->
+              </div>
+            </div>
+
+            <!-- STEP 6: RESULT SECTION -->
+            <div id="overlay-result" class="result-overlay">
+              <div id="result-icon" class="result-icon">🎉</div>
+              <div id="result-title" class="result-title">Corect!</div>
+              <div id="result-points" class="result-points">+3 puncte</div>
+              <div id="result-solution" class="correct-solution-display">
+                <p>Varianta corectă de înlocuire:</p>
+                <div id="result-solution-block"></div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="sheet-actions">
+            <!-- Left action: Hint -->
+            <button id="btn-use-hint" class="btn-pill btn-hint">
+              <span>💡</span> Cere un indiciu
+            </button>
+
+            <!-- Right action: Next arrow / Save / Close -->
+            <button id="btn-sheet-next" class="btn-pill btn-primary">
+              <span>Înainte</span> <span>➡️</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SCREEN 7: END OF GAME & TIEBREAKER -->
+    <div id="screen-end-game" class="screen">
+      <div class="end-game-trophy">🏆</div>
+      <h1 class="end-game-title">Joc Finalizat!</h1>
+
+      <div id="final-winner-banner" class="winner-banner">
+        Echipa Albastră este câștigătoare!
+      </div>
+
+      <div class="final-scoreboard">
+        <div class="final-team-col team-1">
+          <span class="final-team-name">Echipa Albastră</span>
+          <span id="final-score-team1" class="final-team-score">12</span>
+        </div>
+
+        <div class="final-scoreboard-vs">VS</div>
+
+        <div class="final-team-col team-2">
+          <span class="final-team-name">Echipa Roșie</span>
+          <span id="final-score-team2" class="final-team-score">8</span>
+        </div>
+      </div>
+
+      <!-- TIEBREAKER COMPONENT -->
+      <div id="tiebreaker-panel" class="tiebreaker-container">
+        <div class="tiebreaker-header">🔥 DEPARTAJARE! 🔥</div>
+        <p style="font-size: 0.9rem; text-align: center; color: var(--text-secondary); line-height: 1.4;">
+          Scorurile sunt egale! Un cub bonus a apărut în centrul tablei (D4/E5). Prima echipă care își apasă buzzer-ul
+          și rezolvă corect cubul bonus câștigă jocul!
+        </p>
+        <div class="tiebreaker-buzzers">
+          <button id="btn-buzzer-team1" class="buzzer-btn team-1-buzzer">Buzzer Albastru</button>
+          <button id="btn-buzzer-team2" class="buzzer-btn team-2-buzzer">Buzzer Roșu</button>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 1rem;">
+        <button id="btn-play-again" class="btn-pill btn-primary" style="padding: 15px 40px; font-size: 1.1rem;">
+          🔄 Joacă din nou
+        </button>
+      </div>
+    </div>
+
+    <!-- CAMERA SCANNER OVERLAY -->
+    <div id="camera-scanner" class="camera-scanner-overlay">
+      <div class="scanner-header">
+        <h2 class="scanner-title">Scanare Cub Cod QR</h2>
+        <p class="scanner-subtitle">Îndreaptă camera tabletei către codul QR de pe cub</p>
+      </div>
+
+      <div class="scanner-viewport-container">
+        <video id="scanner-video" autoplay playsinline></video>
+        <div class="scanner-reticle"></div>
+      </div>
+
+      <div class="scanner-footer">
+        <button id="btn-scanner-cancel" class="btn-scanner-close">Închide Camera</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Load JavaScript Code -->
+  <script src="cards.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
